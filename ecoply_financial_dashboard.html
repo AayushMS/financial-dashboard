@@ -1,0 +1,1113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoPly Financial Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --secondary: #10b981;
+            --accent: #f59e0b;
+            --danger: #ef4444;
+            --dark: #1e293b;
+            --light: #f8fafc;
+            --gray: #64748b;
+            --card-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+            min-height: 100vh;
+            color: var(--dark);
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 2rem;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(37, 99, 235, 0.3);
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1rem;
+        }
+
+        .header .company-badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            padding: 0.5rem 1.5rem;
+            border-radius: 50px;
+            margin-top: 1rem;
+            font-weight: 600;
+        }
+
+        /* Navigation */
+        .nav {
+            background: white;
+            padding: 1rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: var(--card-shadow);
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .nav-btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            background: var(--light);
+            color: var(--dark);
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .nav-btn:hover, .nav-btn.active {
+            background: var(--primary);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        /* Main Content */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* Section */
+        .section {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .section-title {
+            font-size: 1.8rem;
+            color: var(--primary);
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 3px solid var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .section-title .icon {
+            font-size: 2rem;
+        }
+
+        /* Cards */
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: var(--card-shadow);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .card-title {
+            font-size: 1.1rem;
+            color: var(--gray);
+            font-weight: 600;
+        }
+
+        .card-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        .card-subtitle {
+            font-size: 0.9rem;
+            color: var(--gray);
+            margin-top: 0.5rem;
+        }
+
+        .card-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .card-icon.blue { background: #dbeafe; color: var(--primary); }
+        .card-icon.green { background: #d1fae5; color: var(--secondary); }
+        .card-icon.yellow { background: #fef3c7; color: var(--accent); }
+        .card-icon.red { background: #fee2e2; color: var(--danger); }
+
+        /* Tables */
+        .table-container {
+            background: white;
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: var(--card-shadow);
+            overflow-x: auto;
+            margin-bottom: 2rem;
+        }
+
+        .table-title {
+            font-size: 1.3rem;
+            color: var(--dark);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 1rem;
+            text-align: right;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        th {
+            background: var(--light);
+            color: var(--dark);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            letter-spacing: 0.5px;
+        }
+
+        th:first-child, td:first-child {
+            text-align: left;
+        }
+
+        tr:hover {
+            background: #f8fafc;
+        }
+
+        .highlight {
+            background: linear-gradient(135deg, #dbeafe 0%, #e0f2fe 100%);
+            font-weight: 600;
+        }
+
+        /* Chart Container */
+        .chart-container {
+            background: white;
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: var(--card-shadow);
+            margin-bottom: 2rem;
+        }
+
+        .chart-wrapper {
+            position: relative;
+            height: 400px;
+        }
+
+        /* Formula Box */
+        .formula-box {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            border-left: 4px solid var(--accent);
+            padding: 1rem 1.5rem;
+            border-radius: 0 12px 12px 0;
+            margin-bottom: 1.5rem;
+        }
+
+        .formula-box strong {
+            color: var(--dark);
+        }
+
+        .formula-box code {
+            background: rgba(0,0,0,0.1);
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+        }
+
+        /* Cell Reference */
+        .cell-ref {
+            background: #e0f2fe;
+            border-left: 4px solid var(--primary);
+            padding: 1rem 1.5rem;
+            border-radius: 0 12px 12px 0;
+            margin-bottom: 1.5rem;
+            font-size: 0.9rem;
+        }
+
+        .cell-ref strong {
+            color: var(--primary);
+        }
+
+        /* Alert Box */
+        .alert {
+            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .alert-warning {
+            background: #fef3c7;
+            border: 1px solid #f59e0b;
+            color: #92400e;
+        }
+
+        .alert-info {
+            background: #dbeafe;
+            border: 1px solid var(--primary);
+            color: #1e40af;
+        }
+
+        .alert-icon {
+            font-size: 1.5rem;
+        }
+
+        /* Stats Row */
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: var(--card-shadow);
+        }
+
+        .stat-card .value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .stat-card .label {
+            color: var(--gray);
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+        }
+
+        /* Badge */
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .badge-success { background: #d1fae5; color: #059669; }
+        .badge-warning { background: #fef3c7; color: #d97706; }
+        .badge-danger { background: #fee2e2; color: #dc2626; }
+        .badge-info { background: #dbeafe; color: #2563eb; }
+
+        /* Trend Indicator */
+        .trend {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .trend-up { color: var(--secondary); }
+        .trend-down { color: var(--danger); }
+
+        /* Footer */
+        .footer {
+            background: var(--dark);
+            color: white;
+            text-align: center;
+            padding: 2rem;
+            margin-top: 3rem;
+        }
+
+        .footer p {
+            opacity: 0.8;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8rem;
+            }
+
+            .nav-btn {
+                padding: 0.5rem 1rem;
+                font-size: 0.9rem;
+            }
+
+            .container {
+                padding: 1rem;
+            }
+
+            .card-value {
+                font-size: 2rem;
+            }
+
+            th, td {
+                padding: 0.75rem 0.5rem;
+                font-size: 0.85rem;
+            }
+        }
+
+        /* Print Styles */
+        @media print {
+            .nav, .header { display: none; }
+            .section { display: block !important; page-break-after: always; }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <h1>Financial Ratio Dashboard</h1>
+        <p>Comprehensive Financial Analysis & Performance Metrics</p>
+        <div class="company-badge">EcoPly Private Limited | Kathmandu, Nepal</div>
+    </header>
+
+    <nav class="nav">
+        <div class="nav-container">
+            <button class="nav-btn active" onclick="showSection('overview')">Overview</button>
+            <button class="nav-btn" onclick="showSection('dividend')">Dividend Ratios</button>
+            <button class="nav-btn" onclick="showSection('market')">Market Valuation</button>
+            <button class="nav-btn" onclick="showSection('activity')">Activity Ratios</button>
+            <button class="nav-btn" onclick="showSection('references')">Cell References</button>
+        </div>
+    </nav>
+
+    <main class="container">
+        <!-- Overview Section -->
+        <section id="overview" class="section active">
+            <h2 class="section-title"><span class="icon">📊</span> Financial Overview (2021/22 - 2027/28)</h2>
+
+            <div class="stats-row">
+                <div class="stat-card">
+                    <div class="value">Rs 25M</div>
+                    <div class="label">Share Capital</div>
+                </div>
+                <div class="stat-card">
+                    <div class="value">250,000</div>
+                    <div class="label">Total Shares</div>
+                </div>
+                <div class="stat-card">
+                    <div class="value">Rs 335.9M</div>
+                    <div class="label">Projected Sales (2027/28)</div>
+                </div>
+                <div class="stat-card">
+                    <div class="value">Rs 43.9M</div>
+                    <div class="label">Projected Net Profit (2027/28)</div>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <h3 class="table-title">📈 Revenue & Profit Trend</h3>
+                <div class="chart-wrapper">
+                    <canvas id="overviewChart"></canvas>
+                </div>
+            </div>
+
+            <div class="card-grid">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">Latest EPS</div>
+                        <div class="card-icon blue">💰</div>
+                    </div>
+                    <div class="card-value">Rs 175.42</div>
+                    <div class="card-subtitle">Earnings Per Share (2027/28)</div>
+                    <div class="trend trend-up">↑ 214% from 2021/22</div>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">Book Value Per Share</div>
+                        <div class="card-icon green">📚</div>
+                    </div>
+                    <div class="card-value">Rs 803.21</div>
+                    <div class="card-subtitle">BPS (2027/28)</div>
+                    <div class="trend trend-up">↑ 416% from 2021/22</div>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">Dividend Per Share</div>
+                        <div class="card-icon yellow">🎁</div>
+                    </div>
+                    <div class="card-value">Rs 28.00</div>
+                    <div class="card-subtitle">DPS (2027/28)</div>
+                    <div class="trend trend-up">↑ Started from Rs 14 (2023/24)</div>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">Total Assets Turnover</div>
+                        <div class="card-icon red">🔄</div>
+                    </div>
+                    <div class="card-value">1.61x</div>
+                    <div class="card-subtitle">Asset Efficiency (2027/28)</div>
+                    <div class="trend trend-down">↓ from 2.62x in 2021/22</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Dividend Ratios Section -->
+        <section id="dividend" class="section">
+            <h2 class="section-title"><span class="icon">💵</span> Dividend Ratios</h2>
+
+            <div class="formula-box">
+                <strong>Formulas:</strong><br>
+                <code>DPS = Total Dividend Paid / Number of Shares</code><br>
+                <code>Dividend Payout Ratio = DPS / EPS</code>
+            </div>
+
+            <div class="cell-ref">
+                <strong>Cell References:</strong><br>
+                • Dividend Paid: <code>Financial Statements!N23:R23</code><br>
+                • Share Capital: <code>Financial Statements!C23:I23</code><br>
+                • EPS: <code>Ratio Analysis (2)!B13:H13</code>
+            </div>
+
+            <div class="chart-container">
+                <h3 class="table-title">📊 Dividend Per Share Trend</h3>
+                <div class="chart-wrapper">
+                    <canvas id="dpsChart"></canvas>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <h3 class="table-title">📋 Dividend Per Share (DPS)</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Year</th>
+                            <th>Net Profit (Rs)</th>
+                            <th>Dividend Paid (Rs)</th>
+                            <th>No. of Shares</th>
+                            <th>DPS (Rs)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>2021/22</td><td>13,921,210</td><td>0</td><td>250,000</td><td><strong>0.00</strong></td></tr>
+                        <tr><td>2022/23</td><td>16,310,751</td><td>0</td><td>250,000</td><td><strong>0.00</strong></td></tr>
+                        <tr class="highlight"><td>2023/24</td><td>22,935,839</td><td>3,500,000</td><td>250,000</td><td><strong>14.00</strong></td></tr>
+                        <tr><td>2024/25</td><td>26,510,727</td><td>0</td><td>250,000</td><td><strong>0.00</strong></td></tr>
+                        <tr class="highlight"><td>2025/26</td><td>34,852,825</td><td>5,500,000</td><td>250,000</td><td><strong>22.00</strong></td></tr>
+                        <tr class="highlight"><td>2026/27</td><td>39,916,471</td><td>6,500,000</td><td>250,000</td><td><strong>26.00</strong></td></tr>
+                        <tr class="highlight"><td>2027/28</td><td>43,855,557</td><td>7,000,000</td><td>250,000</td><td><strong>28.00</strong></td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="table-container">
+                <h3 class="table-title">📋 Dividend Payout Ratio</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Year</th>
+                            <th>DPS (Rs)</th>
+                            <th>EPS (Rs)</th>
+                            <th>Payout Ratio</th>
+                            <th>Payout %</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>2021/22</td><td>0.00</td><td>55.68</td><td>0.0000</td><td><span class="badge badge-info">0.00%</span></td></tr>
+                        <tr><td>2022/23</td><td>0.00</td><td>65.24</td><td>0.0000</td><td><span class="badge badge-info">0.00%</span></td></tr>
+                        <tr class="highlight"><td>2023/24</td><td>14.00</td><td>91.74</td><td>0.1526</td><td><span class="badge badge-success">15.26%</span></td></tr>
+                        <tr><td>2024/25</td><td>0.00</td><td>106.04</td><td>0.0000</td><td><span class="badge badge-info">0.00%</span></td></tr>
+                        <tr class="highlight"><td>2025/26</td><td>22.00</td><td>139.41</td><td>0.1578</td><td><span class="badge badge-success">15.78%</span></td></tr>
+                        <tr class="highlight"><td>2026/27</td><td>26.00</td><td>159.67</td><td>0.1628</td><td><span class="badge badge-success">16.28%</span></td></tr>
+                        <tr class="highlight"><td>2027/28</td><td>28.00</td><td>175.42</td><td>0.1596</td><td><span class="badge badge-success">15.96%</span></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Market Valuation Section -->
+        <section id="market" class="section">
+            <h2 class="section-title"><span class="icon">📈</span> Market / Valuation / Investor's Ratios</h2>
+
+            <div class="alert alert-warning">
+                <span class="alert-icon">⚠️</span>
+                <div>
+                    <strong>Market Price Per Share (MPS) Required</strong><br>
+                    To calculate P/E Ratio, Dividend Yield, and MV/BV Ratio, you need to provide the Market Price Per Share (MPS). This data is not available in the current spreadsheet.
+                </div>
+            </div>
+
+            <div class="formula-box">
+                <strong>Formulas:</strong><br>
+                <code>P/E Ratio = MPS / EPS</code><br>
+                <code>Dividend Yield = DPS / MPS</code><br>
+                <code>MV/BV Ratio = MPS / BPS</code><br>
+                <code>BPS = Shareholders' Fund / Number of Shares</code>
+            </div>
+
+            <div class="cell-ref">
+                <strong>Cell References:</strong><br>
+                • Total Equity (Shareholders' Fund): <code>Financial Statements!C25:I25</code><br>
+                • EPS: <code>Ratio Analysis (2)!B13:H13</code>
+            </div>
+
+            <div class="chart-container">
+                <h3 class="table-title">📊 Book Value Per Share (BPS) Trend</h3>
+                <div class="chart-wrapper">
+                    <canvas id="bpsChart"></canvas>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <h3 class="table-title">📋 Book Value Per Share (BPS) - Available Data</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Year</th>
+                            <th>Shareholders' Fund (Rs)</th>
+                            <th>No. of Shares</th>
+                            <th>BPS (Rs)</th>
+                            <th>EPS (Rs)</th>
+                            <th>DPS (Rs)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>2021/22</td><td>38,921,210</td><td>250,000</td><td><strong>155.68</strong></td><td>55.68</td><td>0.00</td></tr>
+                        <tr><td>2022/23</td><td>55,231,961</td><td>250,000</td><td><strong>220.93</strong></td><td>65.24</td><td>0.00</td></tr>
+                        <tr><td>2023/24</td><td>74,667,799</td><td>250,000</td><td><strong>298.67</strong></td><td>91.74</td><td>14.00</td></tr>
+                        <tr><td>2024/25</td><td>101,178,526</td><td>250,000</td><td><strong>404.71</strong></td><td>106.04</td><td>0.00</td></tr>
+                        <tr><td>2025/26</td><td>130,531,351</td><td>250,000</td><td><strong>522.13</strong></td><td>139.41</td><td>22.00</td></tr>
+                        <tr><td>2026/27</td><td>163,947,822</td><td>250,000</td><td><strong>655.79</strong></td><td>159.67</td><td>26.00</td></tr>
+                        <tr><td>2027/28</td><td>200,803,379</td><td>250,000</td><td><strong>803.21</strong></td><td>175.42</td><td>28.00</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="table-container">
+                <h3 class="table-title">📋 Market Ratios (Requires MPS Input)</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Year</th>
+                            <th>EPS (Rs)</th>
+                            <th>DPS (Rs)</th>
+                            <th>BPS (Rs)</th>
+                            <th>P/E Ratio</th>
+                            <th>Dividend Yield</th>
+                            <th>MV/BV Ratio</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>2021/22</td><td>55.68</td><td>0.00</td><td>155.68</td><td><span class="badge badge-warning">Need MPS</span></td><td><span class="badge badge-warning">Need MPS</span></td><td><span class="badge badge-warning">Need MPS</span></td></tr>
+                        <tr><td>2022/23</td><td>65.24</td><td>0.00</td><td>220.93</td><td><span class="badge badge-warning">Need MPS</span></td><td><span class="badge badge-warning">Need MPS</span></td><td><span class="badge badge-warning">Need MPS</span></td></tr>
+                        <tr><td>2023/24</td><td>91.74</td><td>14.00</td><td>298.67</td><td><span class="badge badge-warning">Need MPS</span></td><td><span class="badge badge-warning">Need MPS</span></td><td><span class="badge badge-warning">Need MPS</span></td></tr>
+                        <tr><td>2024/25</td><td>106.04</td><td>0.00</td><td>404.71</td><td><span class="badge badge-warning">Need MPS</span></td><td><span class="badge badge-warning">Need MPS</span></td><td><span class="badge badge-warning">Need MPS</span></td></tr>
+                        <tr><td>2025/26</td><td>139.41</td><td>22.00</td><td>522.13</td><td><span class="badge badge-warning">Need MPS</span></td><td><span class="badge badge-warning">Need MPS</span></td><td><span class="badge badge-warning">Need MPS</span></td></tr>
+                        <tr><td>2026/27</td><td>159.67</td><td>26.00</td><td>655.79</td><td><span class="badge badge-warning">Need MPS</span></td><td><span class="badge badge-warning">Need MPS</span></td><td><span class="badge badge-warning">Need MPS</span></td></tr>
+                        <tr><td>2027/28</td><td>175.42</td><td>28.00</td><td>803.21</td><td><span class="badge badge-warning">Need MPS</span></td><td><span class="badge badge-warning">Need MPS</span></td><td><span class="badge badge-warning">Need MPS</span></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Activity Ratios Section -->
+        <section id="activity" class="section">
+            <h2 class="section-title"><span class="icon">⚡</span> Activity / Efficiency / Turnover Ratios</h2>
+
+            <div class="formula-box">
+                <strong>Formulas:</strong><br>
+                <code>Total Assets Turnover = Sales / Total Assets</code><br>
+                <code>Fixed Assets Turnover = Sales / Fixed Assets</code><br>
+                <code>Inventory Turnover = COGS / Average Inventory</code><br>
+                <code>Raw Material Turnover = RM Consumed / Average RM Stock</code><br>
+                <code>Receivable Turnover = Credit Sales / Average Receivables</code><br>
+                <code>Payable Turnover = Credit Purchases / Average Payables</code>
+            </div>
+
+            <div class="chart-container">
+                <h3 class="table-title">📊 Asset Turnover Trends</h3>
+                <div class="chart-wrapper">
+                    <canvas id="turnoverChart"></canvas>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <h3 class="table-title">📋 Total Assets Turnover Ratio</h3>
+                <p style="color: var(--gray); margin-bottom: 1rem;">Formula: Sales / Total Assets | Cell Refs: Sales <code>L7:R7</code>, Total Assets <code>C20:I20</code></p>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Year</th>
+                            <th>Sales (Rs)</th>
+                            <th>Total Assets (Rs)</th>
+                            <th>Turnover Ratio</th>
+                            <th>Interpretation</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>2021/22</td><td>170,341,644</td><td>65,076,984</td><td><strong>2.62</strong></td><td><span class="badge badge-success">Good</span></td></tr>
+                        <tr><td>2022/23</td><td>190,334,795</td><td>78,391,046</td><td><strong>2.43</strong></td><td><span class="badge badge-success">Good</span></td></tr>
+                        <tr><td>2023/24</td><td>212,727,123</td><td>95,927,715</td><td><strong>2.22</strong></td><td><span class="badge badge-success">Good</span></td></tr>
+                        <tr><td>2024/25</td><td>246,315,616</td><td>119,182,344</td><td><strong>2.07</strong></td><td><span class="badge badge-success">Good</span></td></tr>
+                        <tr><td>2025/26</td><td>291,100,274</td><td>146,471,491</td><td><strong>1.99</strong></td><td><span class="badge badge-info">Moderate</span></td></tr>
+                        <tr><td>2026/27</td><td>313,492,603</td><td>176,362,263</td><td><strong>1.78</strong></td><td><span class="badge badge-info">Moderate</span></td></tr>
+                        <tr><td>2027/28</td><td>335,884,932</td><td>208,877,956</td><td><strong>1.61</strong></td><td><span class="badge badge-info">Moderate</span></td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="table-container">
+                <h3 class="table-title">📋 Fixed Assets Turnover Ratio</h3>
+                <p style="color: var(--gray); margin-bottom: 1rem;">Formula: Sales / Fixed Assets | Cell Refs: Sales <code>L7:R7</code>, Fixed Assets <code>C9:I9</code></p>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Year</th>
+                            <th>Sales (Rs)</th>
+                            <th>Fixed Assets (Rs)</th>
+                            <th>Turnover Ratio</th>
+                            <th>Trend</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>2021/22</td><td>170,341,644</td><td>35,530,000</td><td><strong>4.79</strong></td><td>-</td></tr>
+                        <tr><td>2022/23</td><td>190,334,795</td><td>50,214,500</td><td><strong>3.79</strong></td><td><span class="trend trend-down">↓ 20.9%</span></td></tr>
+                        <tr><td>2023/24</td><td>212,727,123</td><td>45,418,675</td><td><strong>4.68</strong></td><td><span class="trend trend-up">↑ 23.5%</span></td></tr>
+                        <tr><td>2024/25</td><td>246,315,616</td><td>72,591,151</td><td><strong>3.39</strong></td><td><span class="trend trend-down">↓ 27.6%</span></td></tr>
+                        <tr><td>2025/26</td><td>291,100,274</td><td>65,535,663</td><td><strong>4.44</strong></td><td><span class="trend trend-up">↑ 31.0%</span></td></tr>
+                        <tr><td>2026/27</td><td>313,492,603</td><td>59,175,542</td><td><strong>5.30</strong></td><td><span class="trend trend-up">↑ 19.3%</span></td></tr>
+                        <tr><td>2027/28</td><td>335,884,932</td><td>53,441,760</td><td><strong>6.29</strong></td><td><span class="trend trend-up">↑ 18.7%</span></td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="table-container">
+                <h3 class="table-title">📋 Inventory Turnover Ratio</h3>
+                <p style="color: var(--gray); margin-bottom: 1rem;">Formula: COGS / Avg Inventory | Cell Refs: COGS <code>L8:R8</code>, Opening Stock <code>C86:I86</code>, Closing Stock <code>C15:I15</code></p>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Year</th>
+                            <th>COGS (Rs)</th>
+                            <th>Avg Inventory (Rs)</th>
+                            <th>Turnover Ratio</th>
+                            <th>Days in Inventory</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>2021/22</td><td>128,997,740</td><td>3,293,630</td><td><strong>39.17</strong></td><td>9 days</td></tr>
+                        <tr><td>2022/23</td><td>144,255,247</td><td>7,997,507</td><td><strong>18.04</strong></td><td>20 days</td></tr>
+                        <tr><td>2023/24</td><td>157,223,959</td><td>11,962,397</td><td><strong>13.14</strong></td><td>28 days</td></tr>
+                        <tr><td>2024/25</td><td>182,048,795</td><td>15,663,123</td><td><strong>11.62</strong></td><td>31 days</td></tr>
+                        <tr><td>2025/26</td><td>215,148,575</td><td>18,337,315</td><td><strong>11.73</strong></td><td>31 days</td></tr>
+                        <tr><td>2026/27</td><td>231,698,466</td><td>20,629,479</td><td><strong>11.23</strong></td><td>33 days</td></tr>
+                        <tr><td>2027/28</td><td>248,248,356</td><td>22,157,589</td><td><strong>11.20</strong></td><td>33 days</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="table-container">
+                <h3 class="table-title">📋 Raw Material Inventory Turnover Ratio</h3>
+                <p style="color: var(--gray); margin-bottom: 1rem;">Formula: RM Consumed / Avg RM Stock | Cell Refs: RM Opening <code>C87:I87</code>, RM Closing <code>C94:I94</code>, RM Purchase <code>C90:I90</code></p>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Year</th>
+                            <th>RM Consumed (Rs)</th>
+                            <th>Avg RM Stock (Rs)</th>
+                            <th>Turnover Ratio</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>2021/22</td><td>112,175,137</td><td>1,579,932</td><td><strong>71.00</strong></td></tr>
+                        <tr><td>2022/23</td><td>123,704,425</td><td>3,370,521</td><td><strong>36.70</strong></td></tr>
+                        <tr><td>2023/24</td><td>132,259,438</td><td>5,793,082</td><td><strong>22.83</strong></td></tr>
+                        <tr><td>2024/25</td><td>153,377,014</td><td>8,636,959</td><td><strong>17.76</strong></td></tr>
+                        <tr><td>2025/26</td><td>181,419,534</td><td>10,111,562</td><td><strong>17.94</strong></td></tr>
+                        <tr><td>2026/27</td><td>194,583,945</td><td>11,375,507</td><td><strong>17.11</strong></td></tr>
+                        <tr><td>2027/28</td><td>208,433,836</td><td>12,218,137</td><td><strong>17.06</strong></td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="table-container">
+                <h3 class="table-title">📋 Receivable (Debtors) Turnover Ratio</h3>
+                <p style="color: var(--gray); margin-bottom: 1rem;">Formula: Credit Sales / Avg Receivables | Cell Refs: Sales <code>L7:R7</code>, Receivables <code>C16:I16</code></p>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Year</th>
+                            <th>Credit Sales (Rs)</th>
+                            <th>Avg Receivables (Rs)</th>
+                            <th>Turnover Ratio</th>
+                            <th>Collection Period</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>2021/22</td><td>170,341,644</td><td>10,500,512</td><td><strong>16.22</strong></td><td>23 days</td></tr>
+                        <tr><td>2022/23</td><td>190,334,795</td><td>19,104,688</td><td><strong>9.96</strong></td><td>37 days</td></tr>
+                        <tr><td>2023/24</td><td>212,727,123</td><td>21,717,491</td><td><strong>9.80</strong></td><td>37 days</td></tr>
+                        <tr><td>2024/25</td><td>246,315,616</td><td>38,419,715</td><td><strong>6.41</strong></td><td>57 days</td></tr>
+                        <tr><td>2025/26</td><td>291,100,274</td><td>61,195,474</td><td><strong>4.76</strong></td><td>77 days</td></tr>
+                        <tr><td>2026/27</td><td>313,492,603</td><td>74,538,848</td><td><strong>4.21</strong></td><td>87 days</td></tr>
+                        <tr><td>2027/28</td><td>335,884,932</td><td>80,060,244</td><td><strong>4.20</strong></td><td>87 days</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="table-container">
+                <h3 class="table-title">📋 Payable (Creditors) Turnover Ratio</h3>
+                <p style="color: var(--gray); margin-bottom: 1rem;">Formula: Credit Purchases / Avg Payables | Cell Refs: Purchases <code>C90:I90</code>, Payables <code>C33:I33</code></p>
+                <div class="alert alert-info" style="margin-bottom: 1rem;">
+                    <span class="alert-icon">ℹ️</span>
+                    <div>
+                        <strong>Note:</strong> The extremely high turnover ratios indicate that creditor/payable balances (Rs 1,525 - Rs 25,773) are very low compared to purchases. This suggests EcoPly may be paying suppliers immediately rather than using trade credit.
+                    </div>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Year</th>
+                            <th>Credit Purchases (Rs)</th>
+                            <th>Avg Payables (Rs)</th>
+                            <th>Turnover Ratio</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>2021/22</td><td>115,335,000</td><td>9,611</td><td><strong>12,000</strong></td></tr>
+                        <tr><td>2022/23</td><td>124,125,740</td><td>19,955</td><td><strong>6,220</strong></td></tr>
+                        <tr><td>2023/24</td><td>136,683,247</td><td>21,734</td><td><strong>6,289</strong></td></tr>
+                        <tr><td>2024/25</td><td>154,640,959</td><td>24,277</td><td><strong>6,370</strong></td></tr>
+                        <tr><td>2025/26</td><td>183,104,795</td><td>13,650</td><td><strong>13,415</strong></td></tr>
+                        <tr><td>2026/27</td><td>195,426,575</td><td>4,834</td><td><strong>40,425</strong></td></tr>
+                        <tr><td>2027/28</td><td>209,276,466</td><td>8,431</td><td><strong>24,821</strong></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Cell References Section -->
+        <section id="references" class="section">
+            <h2 class="section-title"><span class="icon">📍</span> Cell References Summary</h2>
+
+            <div class="alert alert-info">
+                <span class="alert-icon">📋</span>
+                <div>
+                    <strong>About Cell References</strong><br>
+                    All references are from the "Financial Statements" sheet unless otherwise noted. Row numbers are 1-indexed (as shown in Excel).
+                </div>
+            </div>
+
+            <div class="table-container">
+                <h3 class="table-title">📋 Complete Cell Reference Guide</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Data Item</th>
+                            <th>Sheet</th>
+                            <th>Row</th>
+                            <th>Columns (2021/22 - 2027/28)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="highlight"><td colspan="4"><strong>Income Statement Data</strong></td></tr>
+                        <tr><td>Sales Revenue</td><td>Financial Statements</td><td>7</td><td>L - R</td></tr>
+                        <tr><td>Cost of Goods Sold (COGS)</td><td>Financial Statements</td><td>8</td><td>L - R</td></tr>
+                        <tr><td>Gross Profit</td><td>Financial Statements</td><td>9</td><td>L - R</td></tr>
+                        <tr><td>Net Profit (EAT)</td><td>Financial Statements</td><td>19</td><td>L - R</td></tr>
+                        <tr><td>Dividend Paid</td><td>Financial Statements</td><td>23</td><td>N - R</td></tr>
+
+                        <tr class="highlight"><td colspan="4"><strong>Balance Sheet Data</strong></td></tr>
+                        <tr><td>Fixed Assets (PPE)</td><td>Financial Statements</td><td>9</td><td>C - I</td></tr>
+                        <tr><td>Closing Stock / Inventory</td><td>Financial Statements</td><td>15</td><td>C - I</td></tr>
+                        <tr><td>Trade Receivables</td><td>Financial Statements</td><td>16</td><td>C - I</td></tr>
+                        <tr><td>Total Assets</td><td>Financial Statements</td><td>20</td><td>C - I</td></tr>
+                        <tr><td>Share Capital</td><td>Financial Statements</td><td>23</td><td>C - I</td></tr>
+                        <tr><td>Total Equity (Shareholders' Fund)</td><td>Financial Statements</td><td>25</td><td>C - I</td></tr>
+                        <tr><td>Creditors / Payables</td><td>Financial Statements</td><td>33</td><td>C - I</td></tr>
+
+                        <tr class="highlight"><td colspan="4"><strong>Inventory Details</strong></td></tr>
+                        <tr><td>Opening Stock</td><td>Financial Statements</td><td>86</td><td>C - I</td></tr>
+                        <tr><td>Raw Material Opening</td><td>Financial Statements</td><td>87</td><td>C - I</td></tr>
+                        <tr><td>Raw Material Purchase</td><td>Financial Statements</td><td>90</td><td>C - I</td></tr>
+                        <tr><td>Raw Material Closing</td><td>Financial Statements</td><td>94</td><td>C - I</td></tr>
+
+                        <tr class="highlight"><td colspan="4"><strong>Ratio Analysis Sheet</strong></td></tr>
+                        <tr><td>Earnings Per Share (EPS)</td><td>Ratio Analysis (2)</td><td>13</td><td>B - H</td></tr>
+                        <tr><td>Current Ratio</td><td>Ratio Analysis (2)</td><td>27</td><td>B - H</td></tr>
+                        <tr><td>Quick Ratio</td><td>Ratio Analysis (2)</td><td>28</td><td>B - H</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="table-container">
+                <h3 class="table-title">📋 Calculation Formulas Reference</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Ratio</th>
+                            <th>Formula</th>
+                            <th>Category</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Dividend Per Share (DPS)</td><td>Total Dividend Paid / Number of Shares</td><td>Dividend</td></tr>
+                        <tr><td>Dividend Payout Ratio</td><td>DPS / EPS</td><td>Dividend</td></tr>
+                        <tr><td>P/E Ratio</td><td>Market Price Per Share / EPS</td><td>Market Valuation</td></tr>
+                        <tr><td>Dividend Yield</td><td>DPS / Market Price Per Share</td><td>Market Valuation</td></tr>
+                        <tr><td>MV/BV Ratio</td><td>Market Price Per Share / Book Value Per Share</td><td>Market Valuation</td></tr>
+                        <tr><td>Book Value Per Share (BPS)</td><td>Shareholders' Fund / Number of Shares</td><td>Market Valuation</td></tr>
+                        <tr><td>Total Assets Turnover</td><td>Sales / Total Assets</td><td>Activity</td></tr>
+                        <tr><td>Fixed Assets Turnover</td><td>Sales / Fixed Assets</td><td>Activity</td></tr>
+                        <tr><td>Inventory Turnover</td><td>COGS / Average Inventory</td><td>Activity</td></tr>
+                        <tr><td>Raw Material Turnover</td><td>RM Consumed / Average RM Stock</td><td>Activity</td></tr>
+                        <tr><td>Receivable Turnover</td><td>Credit Sales / Average Receivables</td><td>Activity</td></tr>
+                        <tr><td>Payable Turnover</td><td>Credit Purchases / Average Payables</td><td>Activity</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <p><strong>EcoPly Private Limited</strong> | Financial Dashboard</p>
+        <p style="margin-top: 0.5rem;">Data Source: EcoPly Financial Modeling Updated 2.xlsx</p>
+        <p style="margin-top: 1rem; font-size: 0.9rem;">Generated on December 2025</p>
+    </footer>
+
+    <script>
+        // Navigation
+        function showSection(sectionId) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(sectionId).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // Chart.js defaults
+        Chart.defaults.font.family = "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif";
+        Chart.defaults.color = '#64748b';
+
+        const years = ['2021/22', '2022/23', '2023/24', '2024/25', '2025/26', '2026/27', '2027/28'];
+
+        // Overview Chart
+        new Chart(document.getElementById('overviewChart'), {
+            type: 'line',
+            data: {
+                labels: years,
+                datasets: [{
+                    label: 'Sales Revenue (Rs Millions)',
+                    data: [170.34, 190.33, 212.73, 246.32, 291.10, 313.49, 335.88],
+                    borderColor: '#2563eb',
+                    backgroundColor: 'rgba(37, 99, 235, 0.1)',
+                    fill: true,
+                    tension: 0.4,
+                    borderWidth: 3
+                }, {
+                    label: 'Net Profit (Rs Millions)',
+                    data: [13.92, 16.31, 22.94, 26.51, 34.85, 39.92, 43.86],
+                    borderColor: '#10b981',
+                    backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                    fill: true,
+                    tension: 0.4,
+                    borderWidth: 3
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'top' }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: { color: '#e2e8f0' }
+                    },
+                    x: {
+                        grid: { display: false }
+                    }
+                }
+            }
+        });
+
+        // DPS Chart
+        new Chart(document.getElementById('dpsChart'), {
+            type: 'bar',
+            data: {
+                labels: years,
+                datasets: [{
+                    label: 'DPS (Rs)',
+                    data: [0, 0, 14, 0, 22, 26, 28],
+                    backgroundColor: ['#e2e8f0', '#e2e8f0', '#10b981', '#e2e8f0', '#10b981', '#10b981', '#10b981'],
+                    borderRadius: 8
+                }, {
+                    label: 'EPS (Rs)',
+                    data: [55.68, 65.24, 91.74, 106.04, 139.41, 159.67, 175.42],
+                    backgroundColor: 'rgba(37, 99, 235, 0.7)',
+                    borderRadius: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'top' }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: { color: '#e2e8f0' }
+                    },
+                    x: {
+                        grid: { display: false }
+                    }
+                }
+            }
+        });
+
+        // BPS Chart
+        new Chart(document.getElementById('bpsChart'), {
+            type: 'line',
+            data: {
+                labels: years,
+                datasets: [{
+                    label: 'Book Value Per Share (Rs)',
+                    data: [155.68, 220.93, 298.67, 404.71, 522.13, 655.79, 803.21],
+                    borderColor: '#f59e0b',
+                    backgroundColor: 'rgba(245, 158, 11, 0.1)',
+                    fill: true,
+                    tension: 0.4,
+                    borderWidth: 3,
+                    pointBackgroundColor: '#f59e0b',
+                    pointRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'top' }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: { color: '#e2e8f0' }
+                    },
+                    x: {
+                        grid: { display: false }
+                    }
+                }
+            }
+        });
+
+        // Turnover Chart
+        new Chart(document.getElementById('turnoverChart'), {
+            type: 'line',
+            data: {
+                labels: years,
+                datasets: [{
+                    label: 'Total Assets Turnover',
+                    data: [2.62, 2.43, 2.22, 2.07, 1.99, 1.78, 1.61],
+                    borderColor: '#ef4444',
+                    backgroundColor: 'transparent',
+                    tension: 0.4,
+                    borderWidth: 3
+                }, {
+                    label: 'Fixed Assets Turnover',
+                    data: [4.79, 3.79, 4.68, 3.39, 4.44, 5.30, 6.29],
+                    borderColor: '#2563eb',
+                    backgroundColor: 'transparent',
+                    tension: 0.4,
+                    borderWidth: 3
+                }, {
+                    label: 'Inventory Turnover',
+                    data: [39.17, 18.04, 13.14, 11.62, 11.73, 11.23, 11.20],
+                    borderColor: '#10b981',
+                    backgroundColor: 'transparent',
+                    tension: 0.4,
+                    borderWidth: 3
+                }, {
+                    label: 'Receivable Turnover',
+                    data: [16.22, 9.96, 9.80, 6.41, 4.76, 4.21, 4.20],
+                    borderColor: '#f59e0b',
+                    backgroundColor: 'transparent',
+                    tension: 0.4,
+                    borderWidth: 3
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'top' }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: { color: '#e2e8f0' }
+                    },
+                    x: {
+                        grid: { display: false }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
